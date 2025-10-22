@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Тест API</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .result {
+        background: #f5f5f5;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 5px;
+      }
+      .error {
+        background: #ffebee;
+        color: #c62828;
+      }
+      .success {
+        background: #e8f5e8;
+        color: #2e7d32;
+      }
+      button {
+        padding: 10px 20px;
+        margin: 5px;
+        background: #2196f3;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1976d2;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🔍 Тест API подключения</h1>
+
+    <div>
+      <button onclick="testHealth()">Тест Health</button>
+      <button onclick="testDevelopers()">Тест Developers</button>
+      <button onclick="testProjects()">Тест Projects</button>
+      <button onclick="testAll()">Тест Все</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+      const API_BASE = 'http://localhost:3001/api';
+
+      function addResult(message, type = 'result') {
+        const div = document.createElement('div');
+        div.className = `result ${type}`;
+        div.innerHTML = message;
+        document.getElementById('results').appendChild(div);
+      }
+
+      async function testHealth() {
+        try {
+          addResult('🔄 Тестируем health endpoint...');
+          const response = await fetch(`${API_BASE}/health`);
+          const data = await response.json();
+          addResult(`✅ Health: ${JSON.stringify(data)}`, 'success');
+        } catch (error) {
+          addResult(`❌ Health error: ${error.message}`, 'error');
+        }
+      }
+
+      async function testDevelopers() {
+        try {
+          addResult('🔄 Тестируем developers endpoint...');
+          const response = await fetch(`${API_BASE}/developers`);
+          const data = await response.json();
+          addResult(`✅ Developers: ${data.length} записей`, 'success');
+          if (data.length > 0) {
+            addResult(`   Первый: ${data[0].name}`, 'success');
+          }
+        } catch (error) {
+          addResult(`❌ Developers error: ${error.message}`, 'error');
+        }
+      }
+
+      async function testProjects() {
+        try {
+          addResult('🔄 Тестируем projects endpoint...');
+          const response = await fetch(`${API_BASE}/projects`);
+          const data = await response.json();
+          addResult(`✅ Projects: ${data.length} записей`, 'success');
+          if (data.length > 0) {
+            addResult(`   Первый: ${data[0].name}`, 'success');
+          }
+        } catch (error) {
+          addResult(`❌ Projects error: ${error.message}`, 'error');
+        }
+      }
+
+      async function testAll() {
+        addResult('🔄 Запускаем полный тест...');
+        await testHealth();
+        await testDevelopers();
+        await testProjects();
+        addResult('🎉 Тест завершен!');
+      }
+
+      // Автоматически запускаем тест при загрузке
+      window.onload = () => {
+        addResult('🚀 Страница загружена, запускаем тест...');
+        testAll();
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Тест API Сезонов</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin: 5px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      pre {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        overflow-x: auto;
+        border: 1px solid #dee2e6;
+      }
+      .error {
+        color: #dc3545;
+        background: #f8d7da;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 10px 0;
+      }
+      .success {
+        color: #155724;
+        background: #d4edda;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🌱 Тест API Сезонов</h1>
+      <p>
+        Этот файл демонстрирует работу API для загрузки сезонов из базы данных.
+      </p>
+
+      <div>
+        <button onclick="fetchAllSeasons()">Получить все сезоны</button>
+        <button onclick="fetchCurrentSeason()">Получить текущий сезон</button>
+        <button onclick="clearResults()">Очистить результаты</button>
+      </div>
+
+      <div id="results"></div>
+    </div>
+
+    <script>
+      const API_BASE_URL = 'http://localhost:3001/api';
+
+      function displayResult(title, data, isError = false) {
+        const resultsDiv = document.getElementById('results');
+        const resultDiv = document.createElement('div');
+        resultDiv.className = isError ? 'error' : 'success';
+
+        const timestamp = new Date().toLocaleTimeString();
+        resultDiv.innerHTML = `
+                <h3>${title} (${timestamp})</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+
+        resultsDiv.appendChild(resultDiv);
+      }
+
+      async function fetchAllSeasons() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/seasons`);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const seasons = await response.json();
+          displayResult('✅ Все сезоны загружены из БД:', seasons);
+        } catch (error) {
+          displayResult('❌ Ошибка при загрузке сезонов:', error.message, true);
+        }
+      }
+
+      async function fetchCurrentSeason() {
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/seasons/current/season`
+          );
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const currentSeason = await response.json();
+          displayResult('✅ Текущий сезон загружен из БД:', currentSeason);
+        } catch (error) {
+          displayResult(
+            '❌ Ошибка при загрузке текущего сезона:',
+            error.message,
+            true
+          );
+        }
+      }
+
+      function clearResults() {
+        document.getElementById('results').innerHTML = '';
+      }
+
+      // Автоматически загружаем сезоны при загрузке страницы
+      window.onload = function () {
+        fetchAllSeasons();
+      };
+    </script>
+  </body>
+</html>
